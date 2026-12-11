@@ -154,21 +154,45 @@ function aisPlayLogo(num){
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
+    
 const channels = [
 
     
 {name:"MONOMAX1",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax1",drm:false,group:"กีฬา"},
+{name:"MONOMAX1สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax1-4",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX2",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax2",drm:false,group:"กีฬา"},
+{name:"MONOMAX2สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax2-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX3",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax3",drm:false,group:"กีฬา"},
+{name:"MONOMAX3สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax3-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX4",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax4",drm:false,group:"กีฬา"},
+{name:"MONOMAX4สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax4-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX5",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax5",drm:false,group:"กีฬา"},
+{name:"MONOMAX5สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax5-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX6",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax6",drm:false,group:"กีฬา"},
+{name:"MONOMAX6สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax6-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX7",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax7",drm:false,group:"กีฬา"},
+{name:"MONOMAX7สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax7-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX8",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax8",drm:false,group:"กีฬา"},
+{name:"MONOMAX8สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax8-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX9",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax9",drm:false,group:"กีฬา"},
+{name:"MONOMAX9สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax9-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX10",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax10",drm:false,group:"กีฬา"},
+{name:"MONOMAX10สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax10-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX11",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax11",drm:false,group:"กีฬา"},
+{name:"MONOMAX11สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax11-2",drm:false,group:"กีฬา"},
+
 {name:"MONOMAX12",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax12",drm:false,group:"กีฬา"},
+{name:"MONOMAX12สำรอง",logo:"https://tse1.mm.bing.net/th/id/OIP.dYVIDHBYvTJLyZ71jgYpGwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monomax12-2",drm:false,group:"กีฬา"},
 
 {name:"AIS PLAY 41",logo:"https://6395online.com:8443/logotv/ais1/PlaySports41_PEA.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=aisplay41",drm:false,group:"กีฬา"},
 {name:"AIS PLAY 51",logo:"https://6395online.com:8443/logotv/monomax/PLAYSPORTS51.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=aisplay51",drm:false,group:"กีฬา"},
@@ -203,17 +227,17 @@ const channels = [
     
     
 {name:"golf channel",logo:"https://www.dropbox.com/scl/fi/3ekiv5abo840gh1i5vj30/xqfFe4EzPS5iJ9ee89bkEpqkxC6RrzMUntitled-2.jpg?rlkey=buxrafcak6qeb4ouru42lvgu1&dl=1",file:"https://d11k1mnrgfposz.cloudfront.net/playlist_1920x1080.m3u8",drm:false,group:"กีฬา"},
-{name:"Golf 2 HD",logo:"https://6395online.com:8443/logotv/sport/golf2.jpg",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=golf",drm:false,group:"กีฬา"},
+{name:"Golf 2 HD",logo:"https://6395online.com:8443/logotv/sport/golf2.jpg",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/411/411.mpd",drm:true,group:"กีฬา"},
 {name:"Golf 2 HD",logo:"https://6395online.com:8443/logotv/sport/golf2.jpg",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=golf2",drm:false,group:"กีฬา"},
 
 {name:"tennisplus",logo:"https://www.dropbox.com/scl/fi/mi30clmdx4cdycp77gbjh/tennis-plus.jpg?rlkey=vskrs28u16zgl1o3k949897o2&dl=1",file:"https://amg01935-amg01935c1-amgplt0165.playout.now3.amagi.tv/1080p-cc/index.m3u8",drm:false,group:"กีฬา"},
 {name:"True Premier Football 3",logo:"https://beta.m-fixer.net/uploads/tv_image/true-premier-football-3-ss.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truepremierhd3-2",drm:false,group:"กีฬา"},
 {name:"True Premier Football 3",logo:"https://beta.m-fixer.net/uploads/tv_image/true-premier-football-3-ss.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truepremierhd3",drm:false,group:"กีฬา"},
 
-{name:"True Premier Football 4",logo:"https://beta.m-fixer.net/uploads/tv_image/true-premier-football-4-ss.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truepremierhd4-2",drm:false,group:"กีฬา"},  
+{name:"True Premier Football 4",logo:"https://beta.m-fixer.net/uploads/tv_image/true-premier-football-4-ss.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.amazaa.live%2Fdbl%2Ftpf4%2Fchunks.m3u8&referer=https%3A%2F%2Fdooballland.com%2F",drm:false,group:"กีฬา"},  
 {name:"True Premier Football 4",logo:"https://beta.m-fixer.net/uploads/tv_image/true-premier-football-4-ss.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truepremierhd4",drm:false,group:"กีฬา"},
 
-{name:"True Premier Football 5",logo:"https://beta.m-fixer.net/uploads/tv_image/true-premier-football-5-ss.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truepremierhd5-2",drm:false,group:"กีฬา"},
+{name:"True Premier Football 5",logo:"https://beta.m-fixer.net/uploads/tv_image/true-premier-football-5-ss.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.amazaa.live%2Fdbl%2Ftpf5%2Fchunks.m3u8&referer=https%3A%2F%2Fdooballland.com%2F",drm:false,group:"กีฬา"},
 {name:"True Premier Football 5",logo:"https://beta.m-fixer.net/uploads/tv_image/true-premier-football-5-ss.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truepremierhd5",drm:false,group:"กีฬา"},
 
 
@@ -221,15 +245,15 @@ const channels = [
   
 {name:"Bein 1",logo:"https://6395online.com:8443/logotv/sport/bein1.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=bein1",drm:false,group:"กีฬา"},
 {name:"Bein 1สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein1.png",file:"https://prowingame345.net/bein1th/playlist.m3u8",drm:false,group:"กีฬา"},
-{name:"Bein 1สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein1.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=bein1-2",drm:false,group:"กีฬา"},  
+{name:"Bein 1สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein1.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2Fbein1%2Fchunks.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"กีฬา"},  
 
 {name:"Bein 2",logo:"https://6395online.com:8443/logotv/sport/bein2.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=bein2",drm:false,group:"กีฬา"},
-{name:"Bein 2สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein2.png",file:"https://prowingame345.net/bein2/playlist.m3u8",drm:false,group:"กีฬา"},
-{name:"Bein 2สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein2.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=bein2-2",drm:false,group:"กีฬา"},
+{name:"Bein 2สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein2.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.amazaa.live%2Fdbl%2Fbein2%2Fchunks.m3u8&referer=https%3A%2F%2Fdooballland.com%2F",drm:false,group:"กีฬา"},
+{name:"Bein 2สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein2.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2bein2%2Fchunks.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"กีฬา"},
 
 {name:"Bein 3",logo:"https://6395online.com:8443/logotv/sport/bein3.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=bein3",drm:false,group:"กีฬา"},
-{name:"Bein 3สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein3.png",file:"https://prowingame345.net/bein3/playlist.m3u8",drm:false,group:"กีฬา"},
-{name:"Bein 3สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein3.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=bein3-2",drm:false,group:"กีฬา"},
+{name:"Bein 3สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein3.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.amazaa.live%2Fdbl%2Fbein3%2Fchunks.m3u8&referer=https%3A%2F%2Fdooballland.com%2F",drm:false,group:"กีฬา"},
+{name:"Bein 3สำรอง",logo:"https://6395online.com:8443/logotv/sport/bein3.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2Fbein3%2Fchunks.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"กีฬา"},
 
 {name:"Spotv1",logo:"https://6395online.com:8443/logotv/sport/hd-spotv.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=spotv1",drm:false,group:"กีฬา"},
 {name:"Spotv1สำรอง",logo:"https://6395online.com:8443/logotv/sport/hd-spotv.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.amazaa.live%2Fdbl%2Fspotv%2Fchunks.m3u8&referer=https%3A%2F%2Fdooballland.com%2F",drm:false,group:"กีฬา"},  
@@ -253,16 +277,26 @@ const channels = [
 {name:"TrueSport HD3สำรอง",logo:"https://6395online.com:8443/logotv/sport/hd-tsport3.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2Ftsp3%2Fchunks.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"กีฬา"},    
     
 
-{name:"TrueSport 5",logo:"https://6395online.com:8443/logotv/sport/sd-tsport5.png",file:"https://prowingame345.net/tsp5/playlist.m3u8",drm:false,group:"กีฬา"},
+{name:"TrueSport 5",logo:"https://6395online.com:8443/logotv/sport/sd-tsport5.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.amazaa.live%2Fdbl%2Ftsp5%2Fplaylist.m3u8&referer=https%3A%2F%2Fdooballland.com%2F",drm:false,group:"กีฬา"},
 {name:"TrueSport 5สำรอง",logo:"https://6395online.com:8443/logotv/sport/sd-tsport5.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truesport5 ",drm:false,group:"กีฬา"},    
 {name:"TrueSport 5สำรอง",logo:"https://6395online.com:8443/logotv/sport/sd-tsport5.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truesport5-2 ",drm:false,group:"กีฬา"},    
 
   
 
-{name:"TrueSport 7",logo:"https://6395online.com:8443/logotv/sport/sd-tsport7.png",file:"https://prowingame345.net/tsp7/playlist.m3u8",drm:false,group:"กีฬา"},
+{name:"TrueSport 7",logo:"https://6395online.com:8443/logotv/sport/sd-tsport7.png",file:"https://prowingame345.net/tsp5/playlist.m3u8",drm:false,group:"กีฬา"},
 {name:"TrueSport 7สำรอง",logo:"https://6395online.com:8443/logotv/sport/sd-tsport7.png",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2Ftsp7%2Fchunks.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"กีฬา"},    
 {name:"TrueSport 7สำรอง",logo:"https://6395online.com:8443/logotv/sport/sd-tsport7.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truesport7",drm:false,group:"กีฬา"},
     
+
+
+{name:"Sport TV 1",logo:"https://ball67.com/assets/channels-logo/sporttv1.png",file:"https://prowingame345.net/tsp7/playlist.m3u8",drm:false,group:"กีฬา"},
+{name:"Sport TV 2",logo:"http://apk-x.org/pics/images/opt1755254535i.jpg",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.amazaa.live%2Fdbl%2Fsporttv2%2Fchunks.m3u8&referer=https%3A%2F%2Fdooballland.com%2F",drm:false,group:"กีฬา"},
+{name:"Sport TV 3",logo:"http://apk-x.org/pics/images/jdv1755254580n.jpg",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2Fsporttv3%2Fplaylist.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"กีฬา"},
+{name:"Sport TV 4",logo:"http://apk-x.org/pics/images/bwy1755254594f.jpg",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2Fsporttv4%2Fplaylist.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"กีฬา"},
+{name:"Sport TV 5",logo:"http://apk-x.org/pics/images/arx1755254608l.jpg.jpg",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2Fsporttv5%2Fplaylist.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"กีฬา"},
+
+    
+{name:"NBA TV",logo:"https://beta.m-fixer.net/uploads/tv_image/nba-1.jpg",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2Fnba%2Fchunks.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"กีฬา"},       
 
 {name:"fifa-plus",logo:"https://beta.m-fixer.net/uploads/tv_image/fifa-women-yg0579cgw301.png",file:"https://d2w9q46ikgrcwx.cloudfront.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/98056d9e-6aa9-4d7a-b5c6-aa617eeeafd0/2.m3u8",drm:false,group:"กีฬา"},
 {name:"NBC Sports NOW",logo:"https://nbcsports.brightspotcdn.com/dims4/default/0557931/2147483647/strip/true/crop/3840x2160+0+0/resize/1440x810!/quality/90/?url=https%3A%2F%2Fnbc-sports-production-nbc-sports.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fe4%2F17%2F4c61949740dd9e7b329afdb62f69%2Fnbcsnow-3840x2160.jpg",file:"https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8?ads.xumo_channelId=99993008",drm:false,group:"กีฬา"},
@@ -313,7 +347,7 @@ const channels = [
 {name:"dreamworksสำรอง",logo:"https://6395online.com:8443/logotv/movie/hd-dreamworks.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=dreamworks-2",drm:false},
 
     
- {name:"test",logo:"https://dl.dropboxusercontent.com/scl/fi/k77ovxc35qm0girjo43mt/logo.png?rlkey=1x7w8nk1fl6gptnt9jiaugt54",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=test",drm:false,group:"ดิจิตอล"},
+ {name:"test",logo:"https://dl.dropboxusercontent.com/scl/fi/k77ovxc35qm0girjo43mt/logo.png?rlkey=1x7w8nk1fl6gptnt9jiaugt54",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=test",drm:true,group:"ดิจิตอล"},   
 {name:"TV5HD",logo:"https://6395online.com:8443/logotv/freetv/hd-ch5.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=ch5",drm:false,group:"ดิจิตอล"},
 
 {name:"TV5HD",logo:"https://6395online.com:8443/logotv/freetv/hd-ch5.png",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/5/5.mpd",keyId:"87db4361f7894655a4656e9c8b935a02",key:"b025a4b950df41158a87cfc8d6f2ac34",drm:true,group:"ดิจิตอล"},
@@ -395,27 +429,27 @@ const channels = [
 {name:"topnews",logo:"https://6395online.com:8443/logotv/freetv/hd-topnews.png",file:"https://live.topnews.co.th/hls/topnews_a_720.m3u8",drm:false,group:"ดิจิตอล"},
 
 
-
-
-// ===== M-FIXER DIRECT CHANNELS (ADDED ONLY; ORIGINAL CHANNELS PRESERVED) =====
 {name:"Monoplus",logo:"https://6395online.com:8443/logotv/movie/Mono29p.jpg",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=monoplus",drm:false,group:"หนัง"},
 {name:"Monoplusสำรอง",logo:"https://6395online.com:8443/logotv/movie/Mono29p.jpg",file:"https://iptv.tawatchai250958.workers.dev/?url=https%3A%2F%2Fcdn1.googlecdnforstreaming.live%2Flive%2Fmono29plus%2Fplaylist.m3u8&referer=https%3A%2F%2Fwarpdooball.net%2F",drm:false,group:"หนัง"},
 {name:"asia-hits",logo:"https://beta.m-fixer.net/uploads/tv_image/asian-hits.png",file:"https://cco-streamer1.cdn.3bbtv.com:8443/3bb/live/101/101.mpd",keyId:"dac6cbd9d17a451bb76386f52469e0e9",key:"2e2ac52cadf843459915eaa1a9b95e48",drm:true,group:"หนัง"},
 {name:"asia-hits",logo:"https://beta.m-fixer.net/uploads/tv_image/asian-hits.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=asianhits",drm:false,group:"หนัง"},
 
-{name:"HBO",logo:"https://6395online.com:8443/logotv/movie/hd-hbo-thai.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=hbo",drm:false,group:"หนัง"},
+
+// ===== M-FIXER DIRECT CHANNELS (ADDED ONLY; ORIGINAL CHANNELS PRESERVED) =====
+
+{name:"HBO",logo:"https://6395online.com:8443/logotv/movie/hd-hbo-thai.png",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/103/103.mpd",drm:true,group:"หนัง"},
 {name:"HBO",logo:"https://6395online.com:8443/logotv/movie/hd-hbo-thai.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=hbo2",drm:false,group:"หนัง"},
-{name:"HBO SIGNATURE M-FIXER",logo:"https://6395online.com:8443/logotv/movie/hbosignature.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=hbosignature",drm:false,group:"หนัง"},
+{name:"HBO SIGNATURE M-FIXER",logo:"https://6395online.com:8443/logotv/movie/hbosignature.png",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/104/104.mpd",drm:true,group:"หนัง"},
 {name:"HBO SIGNATURE ",logo:"https://6395online.com:8443/logotv/movie/hbosignature.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=hbosignature2",drm:false,group:"หนัง"},
-{name:"CINEMAX M-FIXER",logo:"https://6395online.com:8443/logotv/movie/cinemax(2).png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=cinemax",drm:false,group:"หนัง"},
+{name:"CINEMAX M-FIXER",logo:"https://6395online.com:8443/logotv/movie/cinemax(2).png",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/107/107.mpd",drm:true,group:"หนัง"},
 {name:"cinemax",logo:"https://6395online.com:8443/logotv/movie/cinemax(2).png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=cinemax2",drm:false,group:"หนัง"},
-{name:"HBO FAMILY",logo:"https://6395online.com:8443/logotv/movie/hbofamily.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=hbofamily",drm:false,group:"หนัง"},
+{name:"HBO FAMILY",logo:"https://6395online.com:8443/logotv/movie/hbofamily.png",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/106/106.mpd",drm:true,group:"หนัง"},
 {name:"HBO FAMILY",logo:"https://6395online.com:8443/logotv/movie/hbofamily.png",file:"https://cco-streamer1.cdn.3bbtv.com:8443/3bb/live/106/106.mpd",keyId:"07b138f30ad3441ca5a2f476e550af25",key:"826ee4deef4b45cfafd5f79a591b15c6",drm:true,group:"หนัง"},
-{name:"HBO HITS",logo:"https://6395online.com:8443/logotv/movie/hd-hbo-hit.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=hbohits",drm:false,group:"หนัง"},
+{name:"HBO HITS",logo:"https://6395online.com:8443/logotv/movie/hd-hbo-hit.png",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/105/105.mpd",drm:true,group:"หนัง"},
 {name:"HBO HITS",logo:"https://6395online.com:8443/logotv/movie/hd-hbo-hit.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=hbohits2",drm:false,group:"หนัง"},
 {name:"warner",logo:"https://6395online.com:8443/logotv/movie/hd-warnertv.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=warner",drm:false},
-{name:"BLUEANT action",logo:"https://goodiptv.site/images/tv/wwS1fmIzbe3hHMGMzLdEqvJd09D7zX320240418201014RockAction.jpg",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=action",drm:false},
-{name:"BLUEANT EXTREME",logo:"https://goodiptv.site/images/tv/LL7QT6AMe22XIkCzWGa0FseaXQrS0Mp20240418201026RockEnterment.jpg",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=expreme",drm:false},
+{name:"BLUEANT action",logo:"https://goodiptv.site/images/tv/wwS1fmIzbe3hHMGMzLdEqvJd09D7zX320240418201014RockAction.jpg",group:"หนัง",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/111/111.mpd",drm:true},
+{name:"BLUEANT EXTREME",logo:"https://goodiptv.site/images/tv/LL7QT6AMe22XIkCzWGa0FseaXQrS0Mp20240418201026RockEnterment.jpg",group:"หนัง",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/112/112.mpd",drm:true},
 
 {name:"TRUEWILD",logo:"https://6395online.com:8443/logotv/discovery/sd-expwild.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truewild",drm:false},
 {name:"TRUEWILDสำรอง",logo:"https://6395online.com:8443/logotv/discovery/sd-expwild.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truewild-2",drm:false},
@@ -425,9 +459,9 @@ const channels = [
 {name:"TRUESCI",logo:"https://6395online.com:8443/logotv/discovery/sd-expsci.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truesci",drm:false},
 {name:"TRUESCIสำรอง",logo:"https://6395online.com:8443/logotv/discovery/sd-expsci.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=truesci-2",drm:false},
 {name:"history",logo:"https://6395online.com:8443/logotv/discovery/hd-history.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=history",drm:false},
-{name:"Discovery",logo:"https://6395online.com:8443/logotv/discovery/sd-discovery.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=discovery",drm:false},
+{name:"Discovery",logo:"https://6395online.com:8443/logotv/discovery/sd-discovery.png",group:"หนัง",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/503/503.mpd",drm:true},
 {name:"DISCOVERY M-FIXER",logo:"https://6395online.com:8443/logotv/discovery/sd-discovery.png",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=discovery",drm:false,group:"หนัง"},
-{name:"discovery-asia",logo:"https://6395online.com:8443/logotv/discovery/hd-discovery.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=discoveryasia",drm:false},
+{name:"discovery-asia",logo:"https://6395online.com:8443/logotv/discovery/hd-discovery.png",group:"หนัง",file:"https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/505/505.mpd",drm:true},
 {name:"discovery-asiaสำรอง",logo:"https://6395online.com:8443/logotv/discovery/hd-discovery.png",group:"หนัง",file:"https://movieproxy.tawatchai250958.workers.dev/watch?id=discoveryasia-2",drm:false},
 {name:"Food Network",logo:"https://upload.wikimedia.org/wikipedia/commons/f/f4/Food_Network_-_Logo_2016.png",file:"https://cco-streamer1.cdn.3bbtv.com:8443/3bb/live/205/205.mpd",keyId:"d4b9d55410d24905920e57664a047116",key:"d821110f280f4545ae0227d5784af199",drm:true,group:"หนัง"},
 
