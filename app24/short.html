@@ -15,6 +15,17 @@
 <script type="module" src="./vip-gate.js"></script>
 <script>(function(){setTimeout(function(){if(!document.documentElement.classList.contains('tiea-app24-approved'))location.replace('../member/login.html');},5500);})();</script></head><body><div id="tieaApp24Gate"><div><strong>TIEA APP24 VIP</strong><span id="tieaApp24GateText">กำลังตรวจสอบสมาชิก (ไม่เกิน 5 วินาที)...</span><div style="margin-top:20px"><a href="../member/login.html" style="display:inline-block;color:white;background:#b91f40;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:800">เข้าสู่ระบบทันที</a></div></div></div><header class="top"><a class="back" href="https://tiea9999.github.io/test/app24/series.html">❮ ย้อนกลับ</a><span class="brand">TIEA <b>APP24</b></span><a class="home" href="https://tiea9999.github.io/test/app24/index.html">⌂ HOME</a></header><main><h1>ซีรีส์ละครสั้น</h1><p id="message">กำลังโหลด…</p><div id="posters" class="posters"></div><section id="details" hidden><button class="back" id="backList" type="button">❮ กลับรายการเรื่อง</button><h2 id="detailTitle"></h2><p id="episodeInfo"></p><div id="episodes" class="episodes"></div></section></main><div id="tieaPlayerOverlay"><iframe id="tieaPlayerFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><script>window.TIEA_JSON_URL="https://raw.githubusercontent.com/tiea9999/tv-online/refs/heads/main/myseries-short.json";</script><script>
 const DATA_URL=window.TIEA_JSON_URL;
+function parseMovieM3U(text){
+ const out=[];let item=null;
+ for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(line.startsWith('#EXTINF:')){
+ const attr=k=>line.match(new RegExp(k+'="([^"]*)"','i'))?.[1]||'';
+ const groups=attr('group-title').split(';').map(x=>x.trim()).filter(Boolean).map(x=>/^(หนังสั้น|ละครสั้น|series-short|short)$/.test(x)?'ดูละครสั้น':x);
+ item={title:attr('tvg-name')||line.slice(line.indexOf(',')+1).trim(),logo:attr('tvg-logo'),groups,year:attr('tvg-year'),language:attr('tvg-language')};
+ }else if(line&&!line.startsWith('#')&&item){item.servers=[{name:'Main',url:line}];out.push(item);item=null;}}
+ return out;
+}
+const MOVIE_M3U='https://raw.githubusercontent.com/tiea9999/123HD/refs/heads/main/123-movie_m3u8';
+
 const grid=document.getElementById('posters'), message=document.getElementById('message'), details=document.getElementById('details');
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function itemsFrom(data){if(Array.isArray(data))return data;for(const k of ['items','data','series','results','list'])if(Array.isArray(data?.[k]))return data[k];return []}
@@ -84,12 +95,16 @@ async function load(){
     'https://cdn.jsdelivr.net/gh/tiea9999/tv-online@main/myseries-short.json'
   ];
   try{
-    const data=await Promise.any(sources.map(async url=>{
+    const oldTask=Promise.any(sources.map(async url=>{
       const parsed=await fetchJSON(url,6500);
       const items=itemsFrom(parsed);
       if(!items.length)throw new Error('JSON ไม่มีรายการ');
       return items;
     }));
+    const movieTask=(async()=>{const c=new AbortController();const timer=setTimeout(()=>c.abort(),6500);try{const r=await fetch(MOVIE_M3U,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return parseMovieM3U(await r.text()).filter(x=>x.groups.includes('ดูละครสั้น'));}finally{clearTimeout(timer)}})();
+    const results=await Promise.allSettled([oldTask,movieTask]);
+    if(results.every(x=>x.status==='rejected'))throw new Error('โหลดทั้งสองแหล่งไม่ได้');
+    const seen=new Set();const data=results.flatMap(x=>x.status==='fulfilled'?x.value:[]).filter(x=>{const k=String(x.title||x.name||'').trim().toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
     message.textContent='พบ '+data.length+' รายการ';
     grid.replaceChildren();
     let rendered=0;
