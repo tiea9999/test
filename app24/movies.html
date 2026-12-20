@@ -467,7 +467,7 @@ async function loadAll(){
       if(!res.ok)throw new Error('HTTP '+res.status);
       const data=s.type==='m3u'?parseMovieM3U(await res.text()):await res.json();
       const list=Array.isArray(data)?data:(Array.isArray(data.items)?data.items:(Array.isArray(data.data)?data.data:[]));
-      const entries=s===mainSource?[...list].reverse():list;
+      const entries=(s===mainSource||s.type==='m3u')?[...list].reverse():list;
       for(const item of entries){
         if(!item||typeof item!=='object')continue;
         const key=dedupeKey(item);
