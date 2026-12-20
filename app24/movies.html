@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>TIEA IPTV 037HD PLAYER AUTO HIDE 5S</title>
+    <title>TIEA APP24 - หนังทั้งหมด</title>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
         * {
@@ -32,6 +32,8 @@
             cursor: pointer;
             font-weight: 700
         }
+
+        #grid { padding-top: 58px; }
 
         .row-title {
             padding: 10px;
@@ -492,16 +494,16 @@ async function loadAll(){
   const rows=[];
   store['หนังทั้งหมด']={data:allMovies,page:1,error:''};rows.push('หนังทั้งหมด');
   const years=Object.keys(yearMap).filter(k=>/^หนังปี \d{4}$/.test(k))
-    .sort((a,b)=>Number(b.slice(7))-Number(a.slice(7)));
+    .sort((a,b)=>Number(b.match(/\d{4}$/)[0])-Number(a.match(/\d{4}$/)[0]));
   if(yearMap['ไม่ระบุปี'])years.push('ไม่ระบุปี');
   for(const y of years){store[y]={data:yearMap[y],page:1,error:''};rows.push(y);}
   // Keep original categories, after the unified/year sections.
   for(const g of groupOrder){
-    if(g==='หนังทั้งหมด.json'||g==='หนังใหม่ชนโรง')continue;
+    if(g==='หนังทั้งหมด'||g==='หนังทั้งหมด.json'||g==='หนังใหม่ชนโรง'||rows.includes(g))continue;
     if(groupMap[g]?.length){store[g]={data:groupMap[g],page:1,error:''};rows.push(g);}
     else if(store[g])rows.push(g);
   }
-  grid.innerHTML='';rows.forEach(renderRow);
+  grid.innerHTML='';[...new Set(rows)].forEach(renderRow);
   setTimeout(()=>document.getElementById('homeBtn')?.focus(),250);
 }
 function renderRow(name){const rowId=safeId(name),row=document.createElement('div');row.innerHTML=`<div class="row-title"><span>${esc(name)} <small style="color:#aaa;font-size:12px">(${store[name]?.data?.length||0} เรื่อง)</small></span><button class="seeall" onclick="seeAll('${name.replace(/'/g,"\\'")}')">ดูทั้งหมด</button></div><div class="row-items" id="row-${rowId}"></div>`;grid.appendChild(row);renderPage(name)}
