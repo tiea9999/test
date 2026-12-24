@@ -27,6 +27,9 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px}
 #gate{max-width:480px;margin:18vh auto 0;text-align:center;padding:20px}
 #player{position:fixed;inset:0;z-index:20;background:#06080d;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:auto}
 .playerbar{width:min(100%,1200px);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.playernav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#adminBack,#playerAdmin{background:#19424b;border-color:#428c96;color:#e7fcff}
+@media(max-width:480px){.playerbar button{padding:8px 10px;font-size:13px}.playernav{gap:4px}#playerTitle{font-size:14px}}
 #playerTitle{font-size:16px;text-align:center;overflow-wrap:anywhere;min-width:0}
 #video{display:block;width:min(100%,1200px);max-height:calc(100dvh - 125px);aspect-ratio:16/9;background:#000;object-fit:contain}
 #playerStatus{color:#d0dcea;text-align:center;font-size:14px;overflow-wrap:anywhere;max-width:100%;min-height:22px}
@@ -35,7 +38,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px}
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 </head>
 <body>
-<header><div class="brand">TIEA TEST <span>V1.9</span></div><div class="actions"><a class="link" href="./index.html">หน้าหลัก</a><button id="logout" hidden>ออกจากระบบ</button></div></header>
+<header><div class="brand">TIEA TEST <span>V1.9</span></div><div class="actions"><button id="adminBack" hidden>จัดการช่อง</button><a class="link" href="./index.html">หน้าหลัก</a><button id="logout" hidden>ออกจากระบบ</button></div></header>
 <section id="gate" aria-live="polite">
  <h2>ตรวจสอบสมาชิก VIP</h2>
  <p id="gateText" class="status">กำลังตรวจสอบสมาชิก...</p>
@@ -48,7 +51,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 14px}
  <div id="grid" class="grid" aria-label="รายการทดสอบ"></div>
 </main>
 <section id="player" hidden role="dialog" aria-modal="true" aria-label="ตัวเล่น TIEA">
- <div class="playerbar"><button id="close" aria-label="ปิดและคืนสิทธิ์">✕ ปิด</button><strong id="playerTitle"></strong><button id="play">▶ เล่น</button></div>
+ <div class="playerbar"><div class="playernav"><button id="close" aria-label="ปิดและคืนสิทธิ์">✕ ปิด</button><button id="playerAdmin" hidden>จัดการช่อง</button></div><strong id="playerTitle"></strong><button id="play">▶ เล่น</button></div>
  <video id="video" controls playsinline webkit-playsinline crossorigin="anonymous" preload="none" tabindex="0"></video>
  <div id="playerStatus" role="status" aria-live="polite"></div>
 </section>
@@ -64,7 +67,18 @@ let session=null,hls=null,timer=null,epoch=0,busy=false,closing=false,renewing=f
 const status=s=>{$('playerStatus').textContent=s;};
 const listStatus=s=>{$('listStatus').textContent=s;};
 const canOpen=()=>!busy&&!closing&&!listLoading&&player.hidden&&!!auth.currentUser;
-function syncButtons(){for(const b of grid.querySelectorAll('button'))b.disabled=busy||closing||listLoading;$('refresh').disabled=busy||closing||listLoading;}
+function syncButtons(){for(const b of grid.querySelectorAll('button'))b.disabled=busy||closing||listLoading;$('refresh').disabled=busy||closing||listLoading;$('adminBack').disabled=busy||closing;$('playerAdmin').disabled=busy||closing;}
+function showAdmin(allowed){$('adminBack').hidden=!allowed;$('playerAdmin').hidden=!allowed;}
+async function checkAdmin(user,seq,idToken){
+ // The Worker must confirm BOTH the Firestore role and its ADMIN_UIDS allowlist.
+ try{await post('/admin/list',{idToken});if(seq===listSeq&&auth.currentUser?.uid===user.uid)showAdmin(true);}
+ catch{if(seq===listSeq&&auth.currentUser?.uid===user.uid)showAdmin(false);}
+}
+async function goAdmin(){
+ if(busy||closing||$('adminBack').hidden||!auth.currentUser)return;
+ await closePlayer();
+ location.assign('./admin-v19-test.html');
+}
 async function post(path,body,keepalive=false){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
  try{
@@ -135,11 +149,13 @@ async function start(source,tile){
 }
 async function catalog(user){
  const seq=++listSeq;
- listLoading=true;syncButtons();grid.replaceChildren();listStatus('กำลังโหลดรายการ...');
+ showAdmin(false);listLoading=true;syncButtons();grid.replaceChildren();listStatus('กำลังโหลดรายการ...');
  try{
-  const d=await post('/catalog',{idToken:await user.getIdToken()});
+  const idToken=await user.getIdToken();
+  const d=await post('/catalog',{idToken});
   if(seq!==listSeq||auth.currentUser?.uid!==user.uid)return;
   gate.hidden=true;main.hidden=false;$('logout').hidden=false;
+  void checkAdmin(user,seq,idToken);
   $('member').textContent='สมาชิก: '+(user.displayName||user.email||'VIP');
   const sources=Array.isArray(d.sources)?d.sources.filter(s=>typeof s.title==='string'&&/^[0-9a-f-]{36}$/.test(s.id)):[];
   for(const source of sources){
@@ -161,11 +177,13 @@ $('refresh').onclick=()=>{if(canOpen())void catalog(auth.currentUser);};
 $('retry').onclick=()=>{if(auth.currentUser)void catalog(auth.currentUser);else location.reload();};
 $('logout').onclick=async()=>{try{await closePlayer();await signOut(auth);location.replace('./member/login.html');}catch{alert('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่');}};
 onAuthStateChanged(auth,user=>{
- if(!user){++listSeq;void closePlayer();gate.hidden=false;main.hidden=true;$('logout').hidden=true;$('gateText').textContent='กรุณาเข้าสู่ระบบสมาชิก';$('login').hidden=false;return;}
+ if(!user){++listSeq;showAdmin(false);void closePlayer();gate.hidden=false;main.hidden=true;$('logout').hidden=true;$('gateText').textContent='กรุณาเข้าสู่ระบบสมาชิก';$('login').hidden=false;return;}
  if(!player.hidden)void closePlayer();
  $('login').hidden=true;$('retry').hidden=true;void catalog(user);
 },()=>{$('gateText').textContent='เชื่อมต่อ Firebase ไม่สำเร็จ';$('retry').hidden=false;});
 x.onclick=closePlayer;
+$('adminBack').onclick=goAdmin;
+$('playerAdmin').onclick=goAdmin;
 p.onclick=()=>{if(session)video.play().catch(()=>status('ยังไม่พร้อมเล่น'));};
 video.addEventListener('playing',()=>{if(session&&!player.hidden)status('PLAYING — VIP / 1U');});
 video.addEventListener('error',()=>{if(session&&!player.hidden)void fail('Video error '+(video.error?.code||''),epoch);});
@@ -174,10 +192,13 @@ window.addEventListener('keydown',e=>{
   if(['Escape','Backspace','BrowserBack','GoBack'].includes(e.key)){e.preventDefault();void closePlayer();return;}
   if(e.key==='ArrowUp'){e.preventDefault();x.focus();}
   else if(e.key==='Tab'){
-   const f=[x,video,p],idx=f.indexOf(document.activeElement);
+   const a=$('playerAdmin');
+   const f=[x,...(!a.hidden&&!a.disabled?[a]:[]),video,p],idx=f.indexOf(document.activeElement);
    e.preventDefault();f[(idx+(e.shiftKey?-1:1)+f.length)%f.length].focus();
   }else if(document.activeElement!==video&&['ArrowLeft','ArrowRight','ArrowDown'].includes(e.key)){
-   e.preventDefault();(e.key==='ArrowLeft'?x:e.key==='ArrowRight'?p:video).focus();
+   e.preventDefault();const a=$('playerAdmin'),visible=!a.hidden&&!a.disabled;
+   const target=e.key==='ArrowDown'?video:e.key==='ArrowLeft'?(document.activeElement===p&&visible?a:x):(document.activeElement===x&&visible?a:p);
+   target.focus();
   }
   return;
  }
