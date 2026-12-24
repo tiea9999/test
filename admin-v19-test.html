@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111b28">
+<meta name="referrer" content="no-referrer">
+<title>TIEA V1.9 — Admin Manager</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#0b111a;--panel:#131f2d;--line:#304154;--fg:#eef4fa;--muted:#a9b9ca;--blue:#8ee2ff}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,'Segoe UI',sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#111b28;padding:14px max(14px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+.brand{font-weight:850;font-size:20px}.brand span{color:var(--blue);font-size:13px;margin-left:8px}
+.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.link{border:1px solid #40566b;background:#22334a;color:var(--fg);font:650 14px system-ui;padding:10px 14px;border-radius:8px;min-height:40px;cursor:pointer;text-decoration:none}
+button.primary{background:#78daee;color:#092531;border-color:#78daee}
+button.danger{background:#49262c;border-color:#804047}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #8ee2ff;outline-offset:2px}
+main{max-width:1120px;margin:0 auto;padding:18px 14px}
+#gate{max-width:480px;margin:16vh auto;padding:20px;text-align:center}
+#manager{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:18px;margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:650;margin:12px 0 6px}
+input[type=text],input[type=url],input[type=password]{width:100%;border:1px solid #3f536b;border-radius:8px;background:#0c1521;color:white;padding:11px;font:15px system-ui}
+input[type=checkbox]{accent-color:#62cfe6;vertical-align:middle;width:18px;height:18px}
+.hint,.status{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.hint{margin-top:7px}#notice{min-height:23px;margin:10px 0}
+.notice-error{color:#ffb7ad}.notice-ok{color:#8fe2b6}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.channel{display:flex;gap:10px;align-items:center;min-width:0}
+.channel img{width:48px;height:48px;object-fit:contain;border-radius:6px;background:#0b1420}
+.channel strong{display:block;overflow-wrap:anywhere}.channel small{display:block;color:var(--muted)}
+.row .actions{flex-shrink:0}
+@media(max-width:760px){#manager{grid-template-columns:1fr}.row{flex-wrap:wrap}.row .actions{margin-left:auto}}
+</style>
+</head>
+<body>
+<header><div class="brand">TIEA ADMIN <span>V1.9</span></div><div class="toolbar"><a class="link" href="./multi-v19-test.html">หน้าเล่น TEST</a><button id="logout" hidden>ออกจากระบบ</button></div></header>
+<section id="gate" aria-live="polite"><h1>ตรวจสอบผู้ดูแลระบบ</h1><p id="gateText" class="hint" style="margin:12px 0">กำลังตรวจสอบสิทธิ์...</p><a id="login" class="link" href="./member/login.html" hidden>เข้าสู่ระบบ</a> <button id="retry" hidden>ลองใหม่</button></section>
+<main id="main" hidden>
+<div class="toolbar" style="justify-content:space-between"><h1>จัดการช่อง</h1><button id="reload">รีเฟรชรายการ</button></div>
+<p id="notice" class="status" role="status" aria-live="polite"></p>
+<div id="manager">
+ <section class="panel">
+  <h2 id="formTitle">เพิ่มช่องใหม่</h2>
+  <form id="form" autocomplete="off">
+   <label for="title">ชื่อช่อง</label><input id="title" type="text" maxlength="64" required placeholder="เช่น Apple Demo">
+   <label for="logo">โลโก้ (ไม่บังคับ)</label><input id="logo" type="url" maxlength="2048" placeholder="https://..."><p class="hint">ใช้ URL รูปภาพสาธารณะที่ได้รับอนุญาตเท่านั้น</p>
+   <label for="source">ลิงก์ต้นทาง HTTPS M3U8</label><input id="source" type="password" maxlength="2048" placeholder="https://.../master.m3u8" required autocomplete="new-password">
+   <label style="font-weight:400"><input id="show" type="checkbox"> แสดงลิงก์ที่กำลังกรอก</label>
+   <p id="sourceHint" class="hint">เก็บฝั่งเซิร์ฟเวอร์ ไม่แสดงในรายการดูทีวี</p>
+   <label style="margin:18px 0"><input id="enabled" type="checkbox" checked> เปิดใช้งานช่อง</label>
+   <div class="actions"><button id="save" class="primary" type="submit">บันทึก</button><button id="cancel" type="button" hidden>ยกเลิก</button></div>
+  </form>
+ </section>
+ <section class="panel">
+  <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">ช่องทั้งหมด</h2><span id="count" class="hint">0 รายการ</span></div>
+  <div id="list" style="margin-top:8px"></div>
+ </section>
+</div>
+</main>
+<script type="module">
+import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {firebaseConfig} from './member/firebase-config.js';
+const ORIGIN='https://tiea-private-source-v19-test.tawatchai250958.workers.dev';
+const auth=getAuth(getApps().length?getApp():initializeApp(firebaseConfig));
+const $=id=>document.getElementById(id);
+let rows=[],editing=null,busy=false,seq=0,approved=false;
+function notice(s,error=false){$('notice').textContent=s;$('notice').className='status '+(error?'notice-error':'notice-ok');}
+function controls(disabled){
+ busy=disabled;
+ for(const el of $('main').querySelectorAll('button,input'))el.disabled=disabled;
+}
+async function call(path,data={},user=auth.currentUser){
+ if(!user)throw Error('กรุณาเข้าสู่ระบบ');
+ const idToken=await user.getIdToken();
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+ try{
+  const r=await fetch(ORIGIN+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,...data}),cache:'no-store',credentials:'omit',signal:ac.signal});
+  if(!r.ok){const e=new Error((await r.text()).slice(0,180));e.status=r.status;throw e;}
+  return await r.json();
+ }finally{clearTimeout(tm);}
+}
+function reset(){
+ editing=null;$('form').reset();$('enabled').checked=true;$('source').type='password';$('source').required=true;$('source').value='';
+ $('formTitle').textContent='เพิ่มช่องใหม่';$('sourceHint').textContent='เก็บฝั่งเซิร์ฟเวอร์ ไม่แสดงในรายการดูทีวี';$('cancel').hidden=true;
+}
+function edit(row){
+ if(busy)return;editing=row;$('title').value=row.title;$('logo').value=row.logo||'';
+ $('enabled').checked=row.enabled;$('source').value='';$('source').type='password';$('show').checked=false;$('source').required=false;
+ $('formTitle').textContent='แก้ไขช่อง';$('sourceHint').textContent='เว้นว่างหากต้องการเก็บ URL เดิม ระบบไม่ส่ง URL เดิมกลับมาที่หน้าเว็บ';$('cancel').hidden=false;
+ $('title').focus();$('formTitle').scrollIntoView({block:'nearest'});
+}
+function render(max=100){
+ $('count').textContent=rows.length+' / '+max+' รายการ';$('list').replaceChildren();
+ if(!rows.length){const p=document.createElement('p');p.textContent='ยังไม่มีรายการ เพิ่มช่องที่แบบฟอร์ม';p.className='hint';$('list').append(p);return;}
+ for(const row of rows){
+  const div=document.createElement('div');div.className='row';
+  const info=document.createElement('div');info.className='channel';
+  if(typeof row.logo==='string'&&row.logo.startsWith('https://')){const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.src=row.logo;img.onerror=()=>img.remove();info.append(img);}
+  const text=document.createElement('div'),title=document.createElement('strong'),state=document.createElement('small');
+  title.textContent=row.title;state.textContent=!row.available?'โดเมนไม่อยู่ในรายการอนุญาต':row.enabled?'เปิดใช้งาน':'ปิดใช้งาน';
+  text.append(title,state);info.append(text);
+  const actions=document.createElement('div');actions.className='actions';
+  const e=document.createElement('button');e.textContent='แก้ไข';e.onclick=()=>edit(row);
+  const d=document.createElement('button');d.className='danger';d.textContent='ลบ';d.onclick=()=>remove(row);
+  actions.append(e,d);div.append(info,actions);$('list').append(div);
+ }
+}
+async function load(user=auth.currentUser){
+ if(!user)return;
+ const id=++seq;controls(true);
+ try{
+  const data=await call('/admin/list',{},user);
+  if(id!==seq||auth.currentUser?.uid!==user.uid)return;
+  approved=true;rows=Array.isArray(data.sources)?data.sources:[];
+  $('gate').hidden=true;$('main').hidden=false;$('logout').hidden=false;render(data.maxSources);notice('อัปเดตรายการแล้ว');
+ }catch(e){
+  if(id!==seq)return;
+  if(!approved||e.status===403){approved=false;$('main').hidden=true;$('gate').hidden=false;$('gateText').textContent=e.status===403?'บัญชีนี้ยังไม่ได้รับสิทธิ์ Admin (role และ ADMIN_UIDS)':e.message;$('retry').hidden=false;$('login').hidden=false;}
+  else notice(e.message,true);
+ }finally{if(id===seq)controls(false);}
+}
+async function remove(row){
+ if(busy||!approved||!confirm('ลบช่อง '+row.title+' ใช่หรือไม่?'))return;
+ controls(true);
+ try{await call('/admin/delete',{id:row.id,rev:row.rev});if(editing?.id===row.id)reset();await load();notice('ลบช่องเรียบร้อย');}
+ catch(e){notice(e.message,true);}
+ finally{controls(false);}
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(!approved||busy)return;
+ const data={title:$('title').value.trim(),logo:$('logo').value.trim(),url:$('source').value.trim(),enabled:$('enabled').checked};
+ if(editing){data.id=editing.id;data.rev=editing.rev;}
+ controls(true);
+ try{await call('/admin/save',data);reset();await load();notice('บันทึกเรียบร้อย');}
+ catch(e){notice(e.message,true);}
+ finally{controls(false);}
+};
+$('show').onchange=()=>{$('source').type=$('show').checked?'text':'password';};
+$('cancel').onclick=reset;$('reload').onclick=()=>load();$('retry').onclick=()=>auth.currentUser?load():location.reload();
+$('logout').onclick=async()=>{try{reset();await signOut(auth);location.replace('./member/login.html');}catch{notice('ออกจากระบบไม่สำเร็จ',true);}};
+onAuthStateChanged(auth,u=>{if(!u){++seq;approved=false;rows=[];reset();$('main').hidden=true;$('gate').hidden=false;$('logout').hidden=true;$('gateText').textContent='กรุณาเข้าสู่ระบบผู้ดูแล';$('login').hidden=false;return;}$('login').hidden=true;void load(u);},()=>{$('gateText').textContent='เชื่อมต่อ Firebase ไม่สำเร็จ';$('retry').hidden=false;});
+</script>
+</body>
+</html>
