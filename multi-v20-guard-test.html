@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101722">
+<meta name="referrer" content="no-referrer">
+<title>TIEA V2.0 GUARD — TEST</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:#0a1019;color:#f4f7fc;font-family:system-ui,'Segoe UI',sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px max(16px,env(safe-area-inset-left));background:#111c29;border-bottom:1px solid #293c50}
+.brand{font-weight:850;font-size:21px;letter-spacing:.02em}.brand span{color:#72d7ff;font-size:13px;margin-left:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.link{font:650 15px system-ui;color:#f6f9ff;background:#1a293b;border:1px solid #3b516c;border-radius:10px;padding:10px 14px;text-decoration:none;cursor:pointer;min-height:42px}
+button:disabled{opacity:.48;cursor:wait}
+button:focus-visible,.link:focus-visible{outline:3px solid #6bd8ff;outline-offset:3px}
+main{max-width:1080px;margin:0 auto;padding:20px 14px}
+.member{color:#b8cadc;font-size:14px;margin-bottom:12px;overflow-wrap:anywhere}
+.status{font:14px/1.55 system-ui;color:#afc1d4;min-height:25px;overflow-wrap:anywhere;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;min-height:126px;background:linear-gradient(145deg,#1a2c40,#111b29);text-align:left;padding:16px}
+.tile strong{font-size:18px;overflow-wrap:anywhere;max-width:100%}
+.tile img{width:100%;height:72px;object-fit:contain;object-position:left center;border-radius:4px}.tile small{color:#9db6cc;font-size:12px}
+.tile:focus,.tile:hover{outline:3px solid #66d8ff;outline-offset:2px;background:#24394e}
+@media(min-width:850px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#gate{max-width:480px;margin:18vh auto 0;text-align:center;padding:20px}
+#player{position:fixed;inset:0;z-index:20;background:#06080d;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:auto}
+.playerbar{width:min(100%,1200px);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.playernav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#adminBack,#playerAdmin{background:#19424b;border-color:#428c96;color:#e7fcff}
+@media(max-width:480px){.playerbar button{padding:8px 10px;font-size:13px}.playernav{gap:4px}#playerTitle{font-size:14px}}
+#playerTitle{font-size:16px;text-align:center;overflow-wrap:anywhere;min-width:0}
+#video{display:block;width:min(100%,1200px);max-height:calc(100dvh - 125px);aspect-ratio:16/9;background:#000;object-fit:contain}
+#playerStatus{color:#d0dcea;text-align:center;font-size:14px;overflow-wrap:anywhere;max-width:100%;min-height:22px}
+@media(max-height:480px){#player{gap:4px;padding:4px}#video{max-height:calc(100dvh - 85px)}#playerStatus{font-size:12px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+</head>
+<body>
+<header><div class="brand">TIEA TEST <span>V2.0 GUARD</span></div><div class="actions"><button id="adminBack" hidden>จัดการช่อง</button><a class="link" href="./index.html">หน้าหลัก</a><button id="logout" hidden>ออกจากระบบ</button></div></header>
+<section id="gate" aria-live="polite">
+ <h2>ตรวจสอบสมาชิก VIP</h2>
+ <p id="gateText" class="status">กำลังตรวจสอบสมาชิก...</p>
+ <a id="login" class="link" hidden href="./member/login.html">เข้าสู่ระบบ</a>
+ <button id="retry" hidden>ลองใหม่</button>
+</section>
+<main id="main" hidden>
+ <div class="actions" style="justify-content:space-between;align-items:center"><div id="member" class="member"></div><button id="refresh">อัปเดตรายการ</button></div>
+ <div id="listStatus" class="status" role="status"></div>
+ <div id="grid" class="grid" aria-label="รายการทดสอบ"></div>
+</main>
+<section id="player" hidden role="dialog" aria-modal="true" aria-label="ตัวเล่น TIEA">
+ <div class="playerbar"><div class="playernav"><button id="close" aria-label="ปิดและคืนสิทธิ์">✕ ปิด</button><button id="playerAdmin" hidden>จัดการช่อง</button></div><strong id="playerTitle"></strong><button id="play">▶ เล่น</button></div>
+ <video id="video" controls playsinline webkit-playsinline crossorigin="anonymous" preload="none" tabindex="0"></video>
+ <div id="playerStatus" role="status" aria-live="polite"></div>
+</section>
+<script type="module">
+import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {firebaseConfig} from './member/firebase-config.js';
+const ORIGIN='https://tiea-worker-guard-v20-test.tawatchai250958.workers.dev';
+const auth=getAuth(getApps().length?getApp():initializeApp(firebaseConfig));
+const $=id=>document.getElementById(id);
+const gate=$('gate'),main=$('main'),grid=$('grid'),player=$('player'),video=$('video'),x=$('close'),p=$('play');
+let session=null,accessKey=null,hls=null,timer=null,epoch=0,busy=false,closing=false,renewing=false,listSeq=0,lastTile=null,listLoading=false;
+const status=s=>{$('playerStatus').textContent=s;};
+const listStatus=s=>{$('listStatus').textContent=s;};
+const canOpen=()=>!busy&&!closing&&!listLoading&&player.hidden&&!!auth.currentUser;
+function syncButtons(){for(const b of grid.querySelectorAll('button'))b.disabled=busy||closing||listLoading;$('refresh').disabled=busy||closing||listLoading;$('adminBack').disabled=busy||closing;$('playerAdmin').disabled=busy||closing;}
+function showAdmin(allowed){$('adminBack').hidden=!allowed;$('playerAdmin').hidden=!allowed;}
+async function checkAdmin(user,seq,idToken){
+ // The Worker must confirm BOTH the Firestore role and its ADMIN_UIDS allowlist.
+ try{await post('/admin/list',{idToken});if(seq===listSeq&&auth.currentUser?.uid===user.uid)showAdmin(true);}
+ catch{if(seq===listSeq&&auth.currentUser?.uid===user.uid)showAdmin(false);}
+}
+async function goAdmin(){
+ if(busy||closing||$('adminBack').hidden||!auth.currentUser)return;
+ await closePlayer();
+ location.assign('./admin-v20-guard-test.html');
+}
+async function post(path,body,keepalive=false,proof=null){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+ try{
+  const r=await fetch(ORIGIN+path,{method:'POST',headers:{'Content-Type':'application/json',...(proof?{'X-TIEA-Session':proof}:{})},body:JSON.stringify(body),cache:'no-store',credentials:'omit',keepalive,signal:controller.signal});
+  if(!r.ok){const err=new Error((await r.text()).slice(0,200));err.status=r.status;throw err;}
+  return await r.json();
+ }finally{clearTimeout(timeout);}
+}
+function human(e){
+ if(e?.status===409)return '409 — บัญชีนี้กำลังรับชมบนอุปกรณ์อื่น';
+ if(e?.status===403)return '403 — '+e.message;
+ if(e?.status)return e.status+' — '+e.message;
+ return e?.message||'เชื่อมต่อไม่สำเร็จ';
+}
+function stopVideo(){
+ clearInterval(timer);timer=null;
+ if(hls){try{hls.destroy();}catch{}hls=null;}
+ video.pause();video.removeAttribute('src');video.load();
+}
+async function release(){
+ const token=session,proof=accessKey;session=null;accessKey=null;stopVideo();
+ if(token&&proof)await post('/release',{session:token},true,proof);
+}
+async function closePlayer(){
+ if(closing)return;
+ ++epoch;closing=true;player.hidden=true;main.removeAttribute('inert');syncButtons();
+ try{await release();}
+ catch{listStatus('ยังยืนยันการคืนสิทธิ์ไม่ได้ หากติด 409 ให้รอไม่เกิน 90 วินาทีหลังหยุดต่ออายุ');}
+ finally{closing=false;syncButtons();if(!busy&&lastTile?.isConnected)lastTile.focus();}
+}
+async function fail(message,gen){
+ if(gen!==epoch||player.hidden)return;
+ const failed=++epoch;
+ try{await release();}catch{}
+ if(failed===epoch&&!player.hidden)status(message+' — กด X แล้วลองใหม่');
+}
+async function start(source,tile){
+ if(!canOpen())return;
+ if(!window.Hls||!Hls.isSupported()){listStatus('อุปกรณ์นี้ไม่รองรับ HLS.js ที่ส่ง Header ป้องกันการแชร์ลิงก์');return;}
+ busy=true;syncButtons();
+ const gen=++epoch,user=auth.currentUser;
+ lastTile=tile;main.setAttribute('inert','');player.hidden=false;$('playerTitle').textContent=source.title;
+ status('กำลังตรวจสอบสิทธิ์ VIP และ 1U...');x.focus();
+ try{
+  const idToken=await user.getIdToken();if(gen!==epoch)return;
+  const d=await post('/session',{sourceId:source.id,idToken});
+  if(gen!==epoch){if(d.session&&d.accessKey)await post('/release',{session:d.session},true,d.accessKey).catch(()=>{});return;}
+  if(typeof d.session!=='string'||typeof d.url!=='string'||!(/^[A-Za-z0-9_-]{43}$/.test(d.accessKey)))throw Error('Session reply invalid');
+  session=d.session;accessKey=d.accessKey;
+  const url=new URL(d.url);if(url.origin!==ORIGIN||url.pathname!=='/play.m3u8')throw Error('Invalid player URL');
+  status('VIP OK / 1U OK — กำลังโหลด');
+  if(window.Hls&&Hls.isSupported()){
+   const proof=accessKey;
+   const checkTarget=target=>{const dest=new URL(target);if(dest.origin!==ORIGIN||!['/play.m3u8','/media'].includes(dest.pathname))throw Error('Unexpected HLS URL');};
+   hls=new Hls({
+    xhrSetup(xhr,target){
+     checkTarget(target);
+     if(xhr.readyState===0)xhr.open('GET',target,true);
+     xhr.setRequestHeader('X-TIEA-Session',proof);
+    },
+    fetchSetup(context,init){
+     checkTarget(context.url);
+     const headers=new Headers(init.headers);headers.set('X-TIEA-Session',proof);
+     return new Request(context.url,{...init,headers,credentials:'omit',redirect:'error'});
+    }
+   });
+   hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(gen===epoch)video.play().catch(()=>{if(gen===epoch)status('พร้อมเล่น — กด ▶ เล่น');});});
+   hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)void fail('HLS '+d.details+' HTTP '+(d.response?.code||''),gen);});
+   hls.loadSource(url.href);hls.attachMedia(video);
+  }else throw Error('อุปกรณ์นี้ไม่รองรับ HLS.js แบบป้องกัน Session');
+  timer=setInterval(async()=>{
+   if(renewing||!session||gen!==epoch)return;
+   const token=session,proof=accessKey;renewing=true;
+   try{const u=auth.currentUser;if(!u||u.uid!==user.uid)throw Error('กรุณาเข้าสู่ระบบใหม่');await post('/renew',{session:token,idToken:await u.getIdToken()},false,proof);}
+   catch(e){if(gen===epoch)void fail(human(e),gen);}
+   finally{renewing=false;}
+  },30000);
+ }catch(e){if(gen===epoch)void fail(human(e),gen);}
+ finally{busy=false;syncButtons();if(player.hidden&&!closing&&lastTile?.isConnected)lastTile.focus();}
+}
+async function catalog(user){
+ const seq=++listSeq;
+ showAdmin(false);listLoading=true;syncButtons();grid.replaceChildren();listStatus('กำลังโหลดรายการ...');
+ try{
+  const idToken=await user.getIdToken();
+  const d=await post('/catalog',{idToken});
+  if(seq!==listSeq||auth.currentUser?.uid!==user.uid)return;
+  gate.hidden=true;main.hidden=false;$('logout').hidden=false;
+  void checkAdmin(user,seq,idToken);
+  $('member').textContent='สมาชิก: '+(user.displayName||user.email||'VIP');
+  const sources=Array.isArray(d.sources)?d.sources.filter(s=>typeof s.title==='string'&&/^[0-9a-f-]{36}$/.test(s.id)):[];
+  for(const source of sources){
+   const b=document.createElement('button');b.type='button';b.className='tile';
+   const title=document.createElement('strong');title.textContent=source.title;
+   const sub=document.createElement('small');sub.textContent='▶ เล่น';
+   if(typeof source.logo==='string'&&source.logo.startsWith('https://')){
+    const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.loading='lazy';img.src=source.logo;img.onerror=()=>img.remove();b.append(img);
+   }
+   b.append(title,sub);b.onclick=()=>start(source,b);grid.append(b);
+  }
+  listStatus(sources.length?sources.length+' รายการ':'ยังไม่มีแหล่งสตรีมที่ตั้งค่าไว้');
+ }catch(e){
+  if(seq!==listSeq)return;
+  main.hidden=true;gate.hidden=false;$('gateText').textContent=human(e);$('retry').hidden=false;$('login').hidden=false;
+ }finally{if(seq===listSeq){listLoading=false;syncButtons();}}
+}
+$('refresh').onclick=()=>{if(canOpen())void catalog(auth.currentUser);};
+$('retry').onclick=()=>{if(auth.currentUser)void catalog(auth.currentUser);else location.reload();};
+$('logout').onclick=async()=>{try{await closePlayer();await signOut(auth);location.replace('./member/login.html');}catch{alert('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่');}};
+onAuthStateChanged(auth,user=>{
+ if(!user){++listSeq;showAdmin(false);void closePlayer();gate.hidden=false;main.hidden=true;$('logout').hidden=true;$('gateText').textContent='กรุณาเข้าสู่ระบบสมาชิก';$('login').hidden=false;return;}
+ if(!player.hidden)void closePlayer();
+ $('login').hidden=true;$('retry').hidden=true;void catalog(user);
+},()=>{$('gateText').textContent='เชื่อมต่อ Firebase ไม่สำเร็จ';$('retry').hidden=false;});
+x.onclick=closePlayer;
+$('adminBack').onclick=goAdmin;
+$('playerAdmin').onclick=goAdmin;
+p.onclick=()=>{if(session)video.play().catch(()=>status('ยังไม่พร้อมเล่น'));};
+video.addEventListener('playing',()=>{if(session&&!player.hidden)status('PLAYING — VIP / 1U / GUARD');});
+video.addEventListener('ended',()=>{
+  if(!session||player.hidden)return;
+  const token=session,proof=accessKey;session=null;accessKey=null;++epoch;clearInterval(timer);timer=null;
+  status('เล่นจบแล้ว — กด X เพื่อกลับรายการ');
+  void post('/release',{session:token},true,proof).catch(()=>{});
+ });
+ video.addEventListener('error',()=>{if(session&&!player.hidden)void fail('Video error '+(video.error?.code||''),epoch);});
+window.addEventListener('keydown',e=>{
+ if(!player.hidden){
+  if(['Escape','Backspace','BrowserBack','GoBack'].includes(e.key)){e.preventDefault();void closePlayer();return;}
+  if(e.key==='ArrowUp'){e.preventDefault();x.focus();}
+  else if(e.key==='Tab'){
+   const a=$('playerAdmin');
+   const f=[x,...(!a.hidden&&!a.disabled?[a]:[]),video,p],idx=f.indexOf(document.activeElement);
+   e.preventDefault();f[(idx+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+  }else if(document.activeElement!==video&&['ArrowLeft','ArrowRight','ArrowDown'].includes(e.key)){
+   e.preventDefault();const a=$('playerAdmin'),visible=!a.hidden&&!a.disabled;
+   const target=e.key==='ArrowDown'?video:e.key==='ArrowLeft'?(document.activeElement===p&&visible?a:x):(document.activeElement===x&&visible?a:p);
+   target.focus();
+  }
+  return;
+ }
+ const buttons=Array.from(grid.querySelectorAll('button:not(:disabled)')),i=buttons.indexOf(document.activeElement);
+ if(i<0)return;
+ const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+ const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key];
+ if(delta!==undefined){e.preventDefault();buttons[i+delta]?.focus();}
+},true);
+window.addEventListener('pagehide',()=>{++epoch;player.hidden=true;main.removeAttribute('inert');void release().catch(()=>{});});
+window.addEventListener('pageshow',e=>{if(e.persisted&&auth.currentUser){busy=false;closing=false;void catalog(auth.currentUser);}});
+</script>
+</body>
+</html>
