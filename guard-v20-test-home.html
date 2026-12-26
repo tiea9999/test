@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101722">
 <meta name="referrer" content="no-referrer">
-<title>TIEA TEST — GUARD TEST V2.0</title>
+<!-- V2.1 client-only experiment: unchanged V2.0 authorization, prepare local MSE before session response. -->
+<link rel="preconnect" href="https://tiea-worker-guard-v20-test.tawatchai250958.workers.dev" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<title>TIEA TEST — GUARD FAST START V2.1</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -46,7 +49,7 @@ h2{font-size:21px;margin:0 0 14px}
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 </head>
 <body>
-<header><div class="brand">TIEA TEST <span>GUARD TEST V2.0</span></div><div class="actions"><button id="adminBack" hidden>จัดการช่อง</button><a class="link" href="/test/index-v20-guard-test.html">หน้าหลัก</a><button id="logout" hidden>ออกจากระบบ</button></div></header>
+<header><div class="brand">TIEA TEST <span>GUARD FAST START V2.1</span></div><div class="actions"><button id="adminBack" hidden>จัดการช่อง</button><a class="link" href="/test/index-v20-guard-test.html">หน้าหลัก</a><button id="logout" hidden>ออกจากระบบ</button></div></header>
 <section id="gate" aria-live="polite">
  <h2>ตรวจสอบสมาชิก VIP</h2>
  <p id="gateText" class="status">กำลังตรวจสอบสมาชิก...</p>
@@ -57,6 +60,7 @@ h2{font-size:21px;margin:0 0 14px}
  <div class="actions list-head"><div id="member" class="member"></div><button id="refresh">อัปเดตรายการ</button></div>
  <h2 class="section-title">ช่องทดสอบ</h2>
  <div id="listStatus" class="status" role="status"></div>
+ <div id="fastStartStats" class="status" style="white-space:pre-line" hidden aria-live="polite"></div>
  <div id="grid" class="grid" aria-label="รายการทดสอบ"></div>
 </main>
 <section id="player" hidden role="dialog" aria-modal="true" aria-label="ตัวเล่น TIEA">
@@ -74,6 +78,21 @@ const $=id=>document.getElementById(id);
 const gate=$('gate'),main=$('main'),grid=$('grid'),player=$('player'),video=$('video'),x=$('close'),p=$('play');
 let session=null,accessKey=null,hls=null,timer=null,epoch=0,busy=false,closing=false,renewing=false,listSeq=0,lastTile=null,listLoading=false;
 let selectedSource=null,uiTimer=null,keyboardMode=false,endRelease=null;
+let startMetrics=null,timingCount=0,timingHistory=[];
+const now=()=>performance.now();
+const seconds=ms=>(Math.max(0,ms)/1000).toFixed(1)+' วิ';
+function finishTiming(){
+ const m=startMetrics;
+ if(!m||m.gen!==epoch||m.done||!session||player.hidden||m.sessionAt===null)return null;
+ const end=now(),manifest=m.manifestAt;
+ m.done=true;
+ const total=seconds(end-m.begin);
+ const detail='เริ่มเล่น '+total+' · Token '+seconds(m.tokenAt-m.begin)+' · Session '+seconds(m.sessionAt-m.tokenAt)+(manifest===null?' · หลัง Session '+seconds(end-m.sessionAt):' · Manifest '+seconds(manifest-m.sessionAt)+' · ภาพ '+seconds(end-manifest));
+ timingHistory.push('ครั้งที่ '+(++timingCount)+' — '+detail);
+ if(timingHistory.length>2)timingHistory.shift();
+ const box=$('fastStartStats');box.textContent=timingHistory.join('\n');box.hidden=false;
+ return total;
+}
 function revealControls(){
  clearTimeout(uiTimer);player.classList.remove('controls-hidden');
  if(!player.hidden&&session&&!video.paused){
@@ -114,6 +133,7 @@ function human(e){
  return e?.message||'เชื่อมต่อไม่สำเร็จ';
 }
 function stopVideo(){
+ startMetrics=null;
  clearInterval(timer);timer=null;clearTimeout(uiTimer);player.classList.remove('controls-hidden');
  if(hls){try{hls.destroy();}catch{}hls=null;}
  video.pause();video.removeAttribute('src');video.load();
@@ -140,36 +160,50 @@ async function start(source,tile){
  if(!canOpen())return;
  if(!window.Hls||!Hls.isSupported()){listStatus('อุปกรณ์นี้ไม่รองรับ HLS.js ที่ส่ง Header ป้องกันการแชร์ลิงก์');return;}
  busy=true;syncButtons();
- const gen=++epoch,user=auth.currentUser;
+ const gen=++epoch,user=auth.currentUser,begin=now();
  lastTile=tile;selectedSource=source;keyboardMode=false;main.setAttribute('inert','');player.hidden=false;$('playerTitle').textContent=source.title;
  status('กำลังตรวจสอบสิทธิ์ VIP และ 1U...');x.focus();
  try{
+  // Set up only the local playback pipeline. No source or session proof exists yet.
+  // Media loaders must fail closed until the Worker authorizes this exact attempt.
+  startMetrics={gen,begin,tokenAt:null,sessionAt:null,manifestAt:null,done:false};
+  let proof=null;
+  const checkTarget=target=>{
+   if(gen!==epoch||!session||!proof||accessKey!==proof)throw Error('Playback authorization required');
+   const dest=new URL(target);
+   if(dest.origin!==ORIGIN||!['/play.m3u8','/media'].includes(dest.pathname))throw Error('Unexpected HLS URL');
+  };
+  hls=new Hls({
+   xhrSetup(xhr,target){
+    checkTarget(target);
+    if(xhr.readyState===0)xhr.open('GET',target,true);
+    xhr.setRequestHeader('X-TIEA-Session',proof);
+   },
+   fetchSetup(context,init){
+    checkTarget(context.url);
+    const headers=new Headers(init.headers);headers.set('X-TIEA-Session',proof);
+    return new Request(context.url,{...init,headers,credentials:'omit',redirect:'error'});
+   }
+  });
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+   if(gen===epoch&&session){
+    if(startMetrics?.gen===gen&&startMetrics.manifestAt===null)startMetrics.manifestAt=now();
+    video.play().catch(()=>{if(gen===epoch)status('พร้อมเล่น — กด ▶ เล่น');});
+   }
+  });
+  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)void fail('HLS '+d.details+' HTTP '+(d.response?.code||''),gen);});
+  // Do not load any manifest or fragment before /session returns successfully.
+  hls.attachMedia(video);
   const idToken=await user.getIdToken();if(gen!==epoch)return;
+  startMetrics.tokenAt=now();
   const d=await post('/session',{sourceId:source.id,idToken});
   if(gen!==epoch){if(d.session&&d.accessKey)await post('/release',{session:d.session},true,d.accessKey).catch(()=>{});return;}
   if(typeof d.session!=='string'||typeof d.url!=='string'||typeof d.accessKey!=='string'||!(/^[A-Za-z0-9_-]{43}$/.test(d.accessKey)))throw Error('Session reply invalid');
-  session=d.session;accessKey=d.accessKey;
+  session=d.session;accessKey=d.accessKey;proof=accessKey;
   const url=new URL(d.url);if(url.origin!==ORIGIN||url.pathname!=='/play.m3u8')throw Error('Invalid player URL');
+  startMetrics.sessionAt=now();
   status('VIP OK / 1U OK — กำลังโหลด');
-  if(window.Hls&&Hls.isSupported()){
-   const proof=accessKey;
-   const checkTarget=target=>{const dest=new URL(target);if(dest.origin!==ORIGIN||!['/play.m3u8','/media'].includes(dest.pathname))throw Error('Unexpected HLS URL');};
-   hls=new Hls({
-    xhrSetup(xhr,target){
-     checkTarget(target);
-     if(xhr.readyState===0)xhr.open('GET',target,true);
-     xhr.setRequestHeader('X-TIEA-Session',proof);
-    },
-    fetchSetup(context,init){
-     checkTarget(context.url);
-     const headers=new Headers(init.headers);headers.set('X-TIEA-Session',proof);
-     return new Request(context.url,{...init,headers,credentials:'omit',redirect:'error'});
-    }
-   });
-   hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(gen===epoch)video.play().catch(()=>{if(gen===epoch)status('พร้อมเล่น — กด ▶ เล่น');});});
-   hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)void fail('HLS '+d.details+' HTTP '+(d.response?.code||''),gen);});
-   hls.loadSource(url.href);hls.attachMedia(video);
-  }else throw Error('อุปกรณ์นี้ไม่รองรับ HLS.js แบบป้องกัน Session');
+  hls.loadSource(url.href);
   timer=setInterval(async()=>{
    if(renewing||!session||gen!==epoch)return;
    const token=session,proof=accessKey;renewing=true;
@@ -231,7 +265,12 @@ player.addEventListener('pointerdown',()=>{keyboardMode=false;revealControls();}
 player.addEventListener('touchstart',()=>{keyboardMode=false;revealControls();},{passive:true});
 video.addEventListener('pause',()=>revealControls());
 video.addEventListener('waiting',()=>revealControls());
-video.addEventListener('playing',()=>{if(session&&!player.hidden)status('PLAYING — VIP / 1U / GUARD');});
+video.addEventListener('playing',()=>{
+ if(session&&!player.hidden){
+  const duration=finishTiming();
+  status('PLAYING — VIP / 1U / GUARD'+(duration?' · เริ่ม '+duration:''));
+ }
+});
 video.addEventListener('ended',()=>{
   if(!session||player.hidden)return;
   const token=session,proof=accessKey;session=null;accessKey=null;++epoch;clearInterval(timer);timer=null;
