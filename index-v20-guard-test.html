@@ -912,7 +912,7 @@
 }
 </style>
 
-<!-- TIEA WEB VIP GATE TEST V1: website /test only; APP24 untouched -->
+<!-- TIEA MEMBER HOME V2.1: server-verified access -->
 <style>
   html:not(.tiea-vip-approved) .app,
   html:not(.tiea-vip-approved) .player-panel,
@@ -923,64 +923,157 @@
   html.tiea-vip-approved #tieaVipGate { display:none; }
   #tieaVipGate div {max-width:440px;line-height:1.65}
   #tieaVipGate h2 {color:#00d0ff}
+
+#tieaVipGate a,#tieaVipGate button{display:inline-block;background:#17677a;color:white;padding:12px 18px;margin:4px;border:0;border-radius:8px;font:600 16px Arial;cursor:pointer;text-decoration:none}
+#tieaVipGate [hidden]{display:none!important}
+#tieaVipGate a:focus,#tieaVipGate button:focus{outline:3px solid #42e9ff;outline-offset:3px}
 </style>
 <script type="module">
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
-import { firebaseConfig } from './member/firebase-config.js';
-const LOGIN='./member/login.html', WAIT='./member/waiting.html';
-const gateText = text => {const el=document.getElementById('tieaVipGateText');if(el)el.textContent=text;};
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-const auth=getAuth(app),db=getFirestore(app);
-setTimeout(()=>{if(!document.documentElement.classList.contains('tiea-vip-approved'))gateText('กำลังตรวจสอบสิทธิ์... หากค้างนาน กรุณาตรวจสอบอินเทอร์เน็ตแล้วโหลดใหม่');},5000);
-function showMemberInfo(user, d, exp) {
-  const name=document.getElementById('tieaMemberName');
-  const expiry=document.getElementById('tieaMemberExpiry');
-  const logout=document.getElementById('tieaLogoutBtn');
-  if(name) name.textContent=String(d.name||d.displayName||user.displayName||user.email||'สมาชิก');
-  if(expiry) expiry.textContent=d.role==='admin' ? 'ผู้ดูแลระบบ' :
-    (Number.isFinite(exp) ? 'หมดอายุ '+new Date(exp).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}) : 'ไม่ระบุวันหมดอายุ');
-  if(logout) logout.onclick=async()=>{
-    logout.disabled=true;
-    try { await signOut(auth); location.replace(LOGIN); }
-    catch(e) { console.error(e); alert('ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง'); logout.disabled=false; }
-  };
+import { firebaseConfig } from '/test/member/firebase-config.js';
+// Access control for this menu only. Playback authorization is enforced separately.
+const APP24=false;
+const WORKER='https://tiea-worker-guard-v20-test.tawatchai250958.workers.dev';
+const LOGIN='/test/member/login.html'+(APP24?'?from=app24':'');
+const cls=APP24?'vip-auth-ok':'tiea-vip-approved';
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+const gate=$(APP24?'vipAuthGate':'tieaVipGate');
+const msg=$(APP24?'vipAuthMessage':'tieaVipGateText');
+const login=$(APP24?'vipAuthAction':'tieaGateLogin');
+const retry=$(APP24?'vipAuthRetry':'tieaGateRetry');
+const switchAccount=$('tieaGateSwitch');
+const logout=$(APP24?'vipMemberLogout':'tieaLogoutBtn');
+const panel=APP24?$('vipMemberInfo'):null;
+const app=getApps().length?getApp():initializeApp(firebaseConfig);
+const auth=getAuth(app), db=getFirestore(app);
+let epoch=0, controller=null, checking=false, initialized=false, currentUid=null;
+const approved=()=>root.classList.contains(cls);
+function revoke(message, opts={}){
+ const was=approved();
+ root.classList.remove(cls);
+ gate.hidden=false;
+ msg.textContent=message;
+ login.hidden=!opts.login;
+ retry.hidden=!opts.retry;
+ switchAccount.hidden=!opts.switchAccount;
+ if(panel)panel.hidden=true;
+ if(was)window.dispatchEvent(new Event('tiea:member-revoked'));
+}
+function invalidate(){
+ epoch++;
+ controller?.abort();
+ controller=null;
+ checking=false;
 }
 function expiryMs(value){
-  if(!value)return null;
-  if(typeof value.toMillis==='function')return value.toMillis();
-  if(typeof value.seconds==='number')return value.seconds*1000;
-  if(typeof value==='number')return value < 1e11 ? value*1000 : value;
-  if(typeof value==='string'){const n=Date.parse(value);return Number.isFinite(n)?n:NaN;}
-  return NaN;
+ if(value==null)return NaN;
+ if(typeof value.toMillis==='function')return value.toMillis();
+ if(typeof value.seconds==='number')return value.seconds*1000;
+ if(typeof value==='number')return value<1e11?value*1000:value;
+ if(typeof value==='string')return Date.parse(value);
+ return NaN;
 }
-onAuthStateChanged(auth,async user=>{
-  if(!user){location.replace(LOGIN);return;}
-  try{
-    gateText('กำลังตรวจสอบสถานะ VIP...');
-    const snap=await getDoc(doc(db,'members',user.uid));
-    if(!snap.exists()){location.replace(WAIT);return;}
-    const d=snap.data();
-    const admin=d.role==='admin';
-    const exp=expiryMs(d.expire);
-    const validExpiry=exp!==null && Number.isFinite(exp) && exp>Date.now();
-    if(admin || (d.vip===true && d.active===true && validExpiry)){
-      showMemberInfo(user,d,exp);
-      document.documentElement.classList.add('tiea-vip-approved');
-      return;
-    }
-    location.replace(WAIT);
-  }catch(err){
-    console.error('TIEA VIP gate error',err);
-    gateText('ตรวจสอบสิทธิ์ไม่สำเร็จ กรุณาโหลดหน้าใหม่อีกครั้ง (ยังไม่อนุญาตให้เข้าใช้งาน)');
+function showProfile(user, data={}){
+ const name=$(APP24?'vipMemberName':'tieaMemberName');
+ const expiry=$(APP24?'vipMemberExpiry':'tieaMemberExpiry');
+ const exp=expiryMs(data.expire);
+ name.textContent=String(data.name||data.displayName||user.displayName||user.email||'สมาชิก');
+ expiry.textContent=data.role==='admin'?'ผู้ดูแลระบบ':Number.isFinite(exp)?
+ 'หมดอายุ '+new Date(exp).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):
+ 'สมาชิกที่ผ่านการตรวจสิทธิ์';
+}
+async function profile(user,n){
+ try{
+  const snap=await getDoc(doc(db,'members',user.uid));
+  if(n===epoch&&approved()&&auth.currentUser?.uid===user.uid&&snap.exists())showProfile(user,snap.data());
+ }catch{/* profile display is not an authorization decision */}
+}
+async function verify(user,signal){
+ const idToken=await user.getIdToken();
+ if(signal.aborted||auth.currentUser?.uid!==user.uid)throw Error('cancelled');
+ const response=await fetch(WORKER+'/catalog',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({idToken}),credentials:'omit',cache:'no-store',signal
+ });
+ if(!response.ok){
+  const e=Error('HTTP '+response.status);e.status=response.status;throw e;
+ }
+ const data=await response.json();
+ if(!Array.isArray(data.sources))throw Error('invalid catalog response');
+}
+async function check(user,quiet=false){
+ invalidate();
+ if(!user){currentUid=null;revoke('กรุณาเข้าสู่ระบบสมาชิก',{login:true});return;}
+ const n=epoch, abort=new AbortController(); controller=abort; checking=true;
+ const timeout=setTimeout(()=>{
+  if(n!==epoch)return;
+  invalidate();
+  revoke('ตรวจสอบสิทธิ์ไม่สำเร็จ กรุณาลองใหม่',{retry:true,switchAccount:true});
+ },15000);
+ const already=approved()&&currentUid===user.uid;
+ if(!quiet||!already)revoke('กำลังตรวจสอบสิทธิ์สมาชิก...');
+ try{
+  await verify(user,abort.signal);
+  if(abort.signal.aborted)throw Error('timeout');
+  if(n!==epoch||auth.currentUser?.uid!==user.uid)return;
+  if(!already){showProfile(user);currentUid=user.uid;}
+  gate.hidden=true;
+  if(panel)panel.hidden=false;
+  root.classList.add(cls);
+  if(!initialized){
+    initialized=true;
+    window.dispatchEvent(new Event('tiea:member-approved'));
   }
-},err=>{console.error(err);gateText('เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่');});
+  void profile(user,n);
+ }catch(e){
+  if(n!==epoch)return;
+  revoke(e.status===403?'สมาชิกไม่ผ่านการตรวจสิทธิ์ VIP หรือสิทธิ์หมดอายุ':
+    'ตรวจสอบสิทธิ์ไม่สำเร็จ กรุณาลองใหม่',{retry:true,switchAccount:true});
+ }finally{
+  clearTimeout(timeout);
+  if(n===epoch){controller=null;checking=false;}
+ }
+}
+login.href=LOGIN;
+retry.onclick=()=>void check(auth.currentUser);
+async function logOut(){
+ invalidate();
+ revoke('กำลังออกจากระบบ...');
+ try{
+  await signOut(auth);
+  currentUid=null;
+  location.replace(LOGIN);
+ }catch{
+  revoke('ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง',{retry:true,switchAccount:true});
+ }
+}
+logout.onclick=logOut;
+switchAccount.onclick=logOut;
+onAuthStateChanged(auth,user=>{
+ if(currentUid&&user?.uid!==currentUid){
+  // Do not leave a previous member's rendered state visible to a new account.
+  invalidate();revoke('กำลังเปลี่ยนบัญชี...');
+  if(user){location.reload();return;}
+ }
+ void check(user);
+},()=>{
+ invalidate();revoke('เชื่อมต่อระบบสมาชิกไม่สำเร็จ',{login:true,retry:true});
+});
+// Recheck after using external pages; never use a cached approval as authorization.
+window.addEventListener('pagehide',e=>{
+ if(e.persisted){invalidate();root.classList.remove(cls);gate.hidden=false;msg.textContent='กำลังตรวจสอบสิทธิ์สมาชิก...';login.hidden=retry.hidden=switchAccount.hidden=true;}
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)void check(auth.currentUser);});
+// Background verification is quiet when successful. No fixed playback time limit.
+setInterval(()=>{if(!document.hidden&&!checking&&approved())void check(auth.currentUser,true);},120000);
 </script>
 </head>
 
 <body>
-<div id="tieaVipGate"><div><h2>TIEA VIP</h2><p id="tieaVipGateText">กำลังตรวจสอบสมาชิก...</p></div></div>
+<div id="tieaVipGate"><div><h2>TIEA VIP</h2><p id="tieaVipGateText">กำลังตรวจสอบสมาชิก...</p><a id="tieaGateLogin" hidden href="/test/member/login.html">เข้าสู่ระบบ</a> <button id="tieaGateRetry" type="button" hidden>ลองใหม่</button> <button id="tieaGateSwitch" type="button" hidden>เปลี่ยนบัญชี</button></div></div>
     <!-- BUILD: V7.2 ALPHA 4.7.6 24HD/123HD 1.5.7 STABLE -->
     <div class="app">
         <aside class="sidebar">
@@ -2973,6 +3066,7 @@ async function loadMenuSource(key){state.activeSource=key;let label=document.que
 document.querySelectorAll('.menu-btn').forEach(btn=>{btn.onclick=()=>{document.querySelectorAll('.menu-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(btn.dataset.vipLink){openVip(btn.dataset.vipLink);return}if(btn.dataset.link){location.href=btn.dataset.link;return}if(btn.dataset.action==='home'){renderHome();return}if(btn.dataset.source){loadMenuSource(btn.dataset.source);return}}});
 $('homeBtn').onclick=()=>location.href=HOME_URL;$('reloadBtn').onclick=()=>{state.cache={};if(state.activeSource&&state.activeSource!=='home')loadMenuSource(state.activeSource);else renderHome()};$('externalSettingsBtn').onclick=openExternalSettings;$('externalSettingsCloseBtn').onclick=closeExternalSettings;document.querySelectorAll('[data-player-mode]').forEach(btn=>{btn.onclick=()=>{set24PlayerMode(btn.dataset.playerMode);closeExternalSettings()}});$('closePlayerBtn').onclick=closePlayer;$('playerHomeBtn').onclick=()=>location.href=HOME_URL;$('closeModalBtn').onclick=closeModal;$('prevPageBtn').onclick=()=>{state.page--;renderModalPage()};$('nextPageBtn').onclick=()=>{state.page++;renderModalPage()};
 document.addEventListener('keydown',e=>{
+  if(!document.documentElement.classList.contains('tiea-vip-approved'))return;
   if(e.key==='Escape'||e.key==='Backspace'||e.keyCode===10009){
     e.preventDefault();
 
@@ -3082,20 +3176,26 @@ function setupRemoteSeekControl(){
 }
 
 let __didInitialRestore=false;
-window.addEventListener('focus',handleReturnFromExternalFocus);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)handleReturnFromExternalFocus();});
-window.addEventListener('pageshow',()=>{
-  if(restoreAfterExternal()||restoreReturnState()){
-    __didInitialRestore=true;
-  }
-});
-setupPlayerAutoHide();setupPlayerButtonNav();setupRemoteSeekControl();
-try{setupProjectorVideoRecovery()}catch(e){}
-if(!restoreAfterExternal()&&!restoreReturnState()){
-  renderHome();
-}else{
-  __didInitialRestore=true;
+let __tieaStarted=false;
+const __memberApproved=()=>document.documentElement.classList.contains('tiea-vip-approved');
+function __startMemberHome(){
+  if(__tieaStarted||!__memberApproved())return;
+  __tieaStarted=true;
+  setupPlayerAutoHide();setupPlayerButtonNav();setupRemoteSeekControl();
+  try{setupProjectorVideoRecovery()}catch(e){}
+  if(!restoreAfterExternal()&&!restoreReturnState()){renderHome();}
+  else{__didInitialRestore=true;}
 }
+window.addEventListener('tiea:member-approved',__startMemberHome);
+window.addEventListener('tiea:member-revoked',()=>{
+  if(playerPanel.classList.contains('show'))try{closePlayer();}catch(e){try{video.pause();}catch(_){}}
+});
+window.addEventListener('focus',()=>{if(__memberApproved())handleReturnFromExternalFocus();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&__memberApproved())handleReturnFromExternalFocus();});
+window.addEventListener('pageshow',()=>{
+  if(__memberApproved()&&__tieaStarted&&(restoreAfterExternal()||restoreReturnState()))__didInitialRestore=true;
+});
+__startMemberHome();
     </script>
 
 <script>
